@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f3b57">
+<link rel="icon" href="data:,">
+<title>退休月退試算（公版）</title>
+<style>
+:root{--bg:#eef3f6;--surface:#fff;--surface2:#f4f8fa;--text:#16232c;--muted:#5b6d78;--border:#d5e0e7;--brand:#0f3b57;--brand2:#0e7c86;--accent:#c98a1b;--good:#137547;--warn:#b45309;--bad:#b42318;--radius:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#0d151b;--surface:#16222b;--surface2:#1b2a35;--text:#e8f0f4;--muted:#9db2be;--border:#2b3d49;--brand:#7fc4de;--brand2:#2dd4bf;--accent:#e0aa3e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,summary,input{min-height:38px}button{cursor:pointer;font:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:18px 16px 48px}
+.hero{background:linear-gradient(135deg,#0f3b57,#0e7c86);color:#fff;border-radius:18px;padding:22px 24px;margin-bottom:14px}
+.hero h1{margin:0 0 6px;font-size:clamp(24px,4vw,36px);letter-spacing:.02em}
+.hero p{margin:4px 0;opacity:.92;max-width:900px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:4px 10px;border-radius:999px;font-size:13px}
+.notice{background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:14px}
+.seg{display:none;gap:8px;margin-bottom:12px}.seg button{flex:1;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px}.seg button.on{background:var(--brand);color:#fff}
+.layout{display:grid;grid-template-columns:400px minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.panel h2{margin:0 0 10px;font-size:19px}.panel h3{margin:16px 0 8px;font-size:15px}
+details.group{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:var(--surface2)}
+details.group>summary{padding:12px 14px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.group>summary::-webkit-details-marker{display:none}
+details.group>summary::after{content:"▾";color:var(--muted)}
+details.group[open]>summary::after{content:"▴"}
+.gbody{padding:4px 14px 14px}
+.field{margin-bottom:10px}.field label{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+.field input,.field select,.field textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}
+.field .hint{font-size:12px;color:var(--muted);margin-top:2px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--border);color:var(--muted);margin-left:6px;vertical-align:1px}
+.tag.doc{color:var(--brand2);border-color:var(--brand2)}.tag.assume{color:var(--warn);border-color:var(--warn)}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;padding:6px 0}.check input{width:20px;height:20px;min-height:20px}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700}
+.btn2{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 14px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.kpi .v{font-size:22px;font-weight:800;color:var(--brand)}.kpi .l{font-size:13px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:16px;background:var(--surface2)}
+.card.best{border:2px solid var(--brand2)}
+.card h3{margin:0 0 4px;font-size:16px}.card .big{font-size:26px;font-weight:800;color:var(--brand);margin:6px 0}
+.card .sub{font-size:13px;color:var(--muted)}
+.rows{width:100%;border-collapse:collapse;font-size:14px}
+.rows td,.rows th{padding:7px 8px;border-bottom:1px solid var(--border);text-align:right;vertical-align:top}
+.rows td:first-child,.rows th:first-child{text-align:left}
+.rows th{color:var(--muted);font-weight:600}
+.total td{font-weight:800;border-top:2px solid var(--border)}
+.scrollx{overflow-x:auto}
+input[type=range]{width:100%;min-width:0}.layout>*{min-width:0}.panel{min-width:0}
+.agebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.agebar .age{font-size:34px;font-weight:800;color:var(--brand);min-width:110px}
+.muted{color:var(--muted);font-size:13px}.warn{color:var(--warn);font-weight:600}.bad{color:var(--bad);font-weight:600}.good{color:var(--good);font-weight:600}
+.scen{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:8px;background:var(--surface)}
+.scen .ops{display:flex;gap:6px;flex-wrap:wrap}.scen button{padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text)}
+textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--surface);color:var(--text);font:inherit}
+.aiout{white-space:pre-wrap;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:14px;min-height:60px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:8px 0}.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+footer{color:var(--muted);font-size:13px;margin-top:20px}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.agebar .age{min-width:0}.rows{font-size:13px}.seg{display:flex}body.show-cond #results{display:none}body:not(.show-cond) #conditions{display:none}.wrap{padding:12px 10px 40px}}
+@media print{.seg,#conditions,.noprint,footer{display:none!important}.layout{grid-template-columns:1fr}body{background:#fff}.panel,.kpi{break-inside:avoid}}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e3a5f">
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<h1>退休月退試算（公版）</h1>
+<p>公務人員四種請領方式並排比較：一次退休金、展期月退休金、兼領半一次半展期、減額月退休金。含薪資結構、扣繳、所得替代率與等待期缺口試算。</p>
+<div class="badges"><span class="badge">起始為通用範例，請改成自己的條件</span><span class="badge">資料只存你自己的瀏覽器</span><span class="badge">不含任何 API Key</span><span class="badge">非官方試算</span></div>
+</header>
+<div class="notice"><strong>先看這裡：</strong>本頁預設是文件範例（薦任9等590點、非主管，實發 70,798 元）方便核對，<strong>不是任何人的個人資料</strong>。你改的條件與情境存在這台裝置的瀏覽器（localStorage），不同裝置不會同步，清除瀏覽器資料會消失——請用「條件管理」匯出 JSON 備份。正式金額以行政院人事行政總處／健保署表與銓敘部審定為準。</div>
+<div class="seg noprint"><button id="segRes" class="on" type="button">試算結果</button><button id="segCond" type="button">試算條件</button></div>
+<div class="layout">
+<aside id="conditions"></aside>
+<main id="results"></main>
+</div>
+<footer>法規口徑：全額月退休金起支年齡 65 歲（民國115年起退休者）；指標數例外至民國119年（2030）止，60歲全額起領不列入假設；所得替代率上限凍結於民國112年水準（附表三112年欄減6個百分點）。薪俸與加給表 transcribed 自非官方試算文件 salary115-1（專業加給含文件「115調專加」2,000元），僅供參考。安卓浮動視窗／通知等原生功能未實作；本頁為 PWA 網頁版，可加到主畫面使用。</footer>
+</div>
+<script>
+"use strict";
+var LS_SET="retire-public-settings-v1",LS_SCEN="retire-public-scenarios-v1",LS_KEY="retire-public-aikey-v1";
+var REGION_PREMIUM=826,FULL_AGE=65,BASE_YEAR=2026;
+var POINT_AMOUNTS={445:33860,460:35010,475:36160,490:37310,505:38460,520:39610,535:40760,550:41900,590:44970,610:46500,630:48030,650:49560,670:51100,690:52630,710:54160,730:55690,750:57220,780:59520};
+function mkSteps(b,s){var o=[],i;for(i=0;i<b.length;i++)o.push({point:b[i],kind:"本俸",level:i+1});for(i=0;i<s.length;i++)o.push({point:s[i],kind:"年功俸",level:i+1});return o;}
+var GRADES=[
+{grade:8,label:"薦任8等",steps:mkSteps([445,460,475,490,505],[520,535,550,590,610,630])},
+{grade:9,label:"薦任9等",steps:mkSteps([490,505,520,535,550],[590,610,630,650,670,690,710])},
+{grade:10,label:"簡任10等",steps:mkSteps([590,610,630,650,670],[690,710,730,750,780])}];
+var PROF={general:{5:24730,6:27890,7:28830,8:31850,9:32930,10:38660,11:41190,12:45360,13:46660,14:49640},
+audit:{5:32300,6:34370,7:36360,8:40880,9:42540,10:48160,11:52060,12:58010,13:60180,14:63420},
+legal:{5:26830,6:29560,7:31180,8:35190,9:36980,10:42350,11:45980,12:51210,13:53080,14:56850}};
+var SUPV={5:6320,6:6870,7:7930,8:9750,9:12010,10:15510,11:21710,12:32410,13:35730,14:43630};
+var REGIONAL={east:{label:"東台加給",base:[630],cap:[0]},remote:{label:"偏遠地區",base:[3090,4120,6180],cap:[.1,.2,.3]},mountain:{label:"高山地區",base:[1030,2060,4120,8240],cap:[.1,.1,.2,.3]},island:{label:"離島地區",base:[7700,8730,9790],cap:[.1,.2,.3]}};
+var HEALTH=[[313000,17671,4855],[303000,17106,4700],[293000,16542,4544],[283000,15977,4389],[273000,15413,4234],[263000,14848,4079],[254300,14357,3944],[245600,13866,3809],[236900,13375,3674],[228200,12883,3539],[219500,12392,3404],[212000,11969,3288],[204500,11545,3172],[197000,11122,3055],[189500,10698,2939],[182000,10275,2823],[175600,9914,2724],[169200,9552,2624],[162800,9191,2525],[156400,8830,2426],[150000,8468,2327],[147900,8350,2294],[142500,8045,2210],[137100,7740,2126],[131700,7435,2043],[126300,7130,1959],[120900,6826,1875],[115500,6521,1791],[110100,6216,1708],[105600,5962,1638],[101100,5708,1568],[96600,5454,1498],[92100,5200,1428],[87600,4946,1359],[83900,4737,1301],[80200,4528,1244],[76500,4319,1187],[72800,4110,1129],[69800,3941,1083],[66800,3771,1036],[63800,3602,990],[60800,3433,943],[57800,3263,896],[55400,3128,859],[53000,2992,822],[50600,2857,785],[48200,2721,748],[45800,2586,710],[43900,2478,681],[42000,2371,651],[40100,2264,622],[38200,2157,592],[36300,2049,563],[34800,1965,540],[33300,1880,516],[31800,1795,493],[30300,1711,470],[29500,1665,458]];
+var DEFAULTS={birthYear:1971,serviceStartYear:2001,serviceStartMonth:7,retirementAge:60,retirementMonth:7,salaryMode:"growth",grade:9,payPoint:590,currentSalary:44970,growthRatePct:1,manualAvgSalary:47000,manualFinalSalary:50000,publicInsuranceAnnuity:0,lifeExpectancy:85,personnelCategory:"general",supervisor:false,actingStatus:"none",actingGrade:9,regionalType:"none",regionalLevel:1,regionalYears:0,otherPayMonthly:0,otherPayInHealth:false,professionalAllowanceManual:0,supervisorAllowanceManual:0,govInsuranceRateMode:"general",healthRatio:1,healthDependents:0,healthDependentStatus:"normal",healthDependentCustom:0,disabilityLevel:"none",extraContributionRatePct:0,extraContributionFixed:0,otherDeduction:0,otherBackpay:0,brokenMonthWorkedDays:30,brokenMonthTotalDays:30,yearEndMonthsWorked:12,yearEndBaseMonths:1.5,performanceGrade:"A",performanceMonths:1,overtimeHoursMonthly:0,publicInsuranceBenefitMode:"annuity",publicInsuranceLump:0,extraReturnRatePct:2,waitingLivingExpenseMonthly:30000,waitingHealthPersons:1,pathTarget:"stay",promote9AfterYears:2,promote10AfterYears:4,pathAdvanceYearly:true};
+var S=Object.assign({},DEFAULTS);
+try{var saved=JSON.parse(localStorage.getItem(LS_SET)||"null");if(saved&&typeof saved==="object")S=Object.assign({},DEFAULTS,saved);}catch(e){}
+var scenarios=[];try{scenarios=JSON.parse(localStorage.getItem(LS_SCEN)||"[]");if(!Array.isArray(scenarios))scenarios=[];}catch(e){scenarios=[];}
+function save(){try{localStorage.setItem(LS_SET,JSON.stringify(S));}catch(e){}}
+function saveScen(){try{localStorage.setItem(LS_SCEN,JSON.stringify(scenarios));}catch(e){}}
+function gradeInfo(g){for(var i=0;i<GRADES.length;i++)if(GRADES[i].grade===g)return GRADES[i];return GRADES[1];}
+function fmt(n){return Math.round(n).toLocaleString("zh-TW");}
+function wan(n){return (n/10000).toLocaleString("zh-TW",{minimumFractionDigits:1,maximumFractionDigits:1})+" 萬";}
+function pct(r,d){return r===null||r===undefined?"—":(r*100).toFixed(d===undefined?1:d)+"%";}
+function yrs(y){var w=Math.floor(y+1e-9),m=Math.round((y-w)*12);if(m===0)return w+" 年";if(m===12)return (w+1)+" 年";return w+" 年 "+m+" 個月";}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+</script>
+<script>
+"use strict";
+/* ===== 計算核心（口徑同主空間：退撫法第26/27/29/31/37/38條 + salary115-1 文件公式） ===== */
+function computePayroll(s){
+ var basePay=s.currentSalary;
+ var profGrade=s.actingStatus==="acting"?s.actingGrade:s.grade;
+ var prof=s.professionalAllowanceManual>0?s.professionalAllowanceManual:(PROF[s.personnelCategory][profGrade]||0);
+ var supGrade=s.actingStatus==="none"?s.grade:s.actingGrade;
+ var supv=!s.supervisor?0:(s.supervisorAllowanceManual>0?s.supervisorAllowanceManual:(SUPV[supGrade]||0));
+ var regBase=0,regRate=0;
+ if(s.regionalType!=="none"){var t=REGIONAL[s.regionalType];var lv=s.regionalType==="east"?1:Math.min(Math.max(s.regionalLevel,1),t.base.length);regBase=t.base[lv-1]||0;regRate=Math.min(s.regionalYears*0.02,t.cap[lv-1]||0);}
+ var regUplift=Math.round(basePay*regRate),regTotal=regBase+regUplift,other=s.otherPayMonthly;
+ var gross=basePay+prof+supv+regTotal+other;
+ var healthSalary=gross-other+(s.otherPayInHealth?other:0);
+ var target=Math.round(healthSalary*s.healthRatio),bracket=HEALTH[0];
+ for(var i=HEALTH.length-1;i>=0;i--){if(HEALTH[i][0]>=target){bracket=HEALTH[i];break;}}
+ var dis={none:0,light:.25,moderate:.5,severe:1}[s.disabilityLevel]||0;
+ var healthSelfBase=Math.round(bracket[2]*(1-dis)),depEach=0;
+ if(s.healthDependents>0){var b=bracket[2];
+  if(s.healthDependentStatus==="normal")depEach=b;
+  else if(s.healthDependentStatus==="light")depEach=b-Math.ceil(b*.25);
+  else if(s.healthDependentStatus==="moderate")depEach=b-Math.ceil(b*.5);
+  else if(s.healthDependentStatus==="severe")depEach=0;
+  else if(s.healthDependentStatus==="region")depEach=Math.max(b-REGION_PREMIUM,0);
+  else depEach=s.healthDependentCustom;}
+ var healthSelf=healthSelfBase+depEach*s.healthDependents;
+ var rate=s.govInsuranceRateMode==="annuity"?0.0889:0.0722;
+ var govTotal=Math.round(basePay*rate),govSelfRaw=Math.round(govTotal*.35);
+ var govSelf=Math.round(govSelfRaw*(1-dis)),govGov=govTotal-govSelfRaw;
+ var fundTotal=Math.round(basePay*2*.15),fundSelf=Math.round(fundTotal*.35),fundGov=fundTotal-fundSelf;
+ var extra=Math.round(basePay*2*(s.extraContributionRatePct/100))+s.extraContributionFixed;
+ var ded=govSelf+healthSelf+fundSelf+extra+s.otherDeduction-s.otherBackpay;
+ var net=gross-ded;
+ var otHourly=Math.round((basePay+prof+supv)/240),otMonthly=otHourly*s.overtimeHoursMonthly;
+ var yearEnd=Math.round((basePay+prof+supv)/12*s.yearEndMonthsWorked*s.yearEndBaseMonths);
+ var perf=Math.round(gross*s.performanceMonths);
+ var annualNet=net*12+yearEnd+perf+otMonthly*12,annualGross=gross*12+yearEnd+perf+otMonthly*12;
+ var ratio=s.brokenMonthTotalDays>0?Math.min(s.brokenMonthWorkedDays,s.brokenMonthTotalDays)/s.brokenMonthTotalDays:1;
+ var bGovSelf=Math.ceil(Math.round(Math.round(govTotal*ratio)*.35)*(1-dis));
+ var bFundSelf=Math.round(Math.round(fundTotal*ratio)*.35);
+ var bGross=Math.round(gross*ratio);
+ var bNet=bGross-bGovSelf-healthSelf-bFundSelf-extra-s.otherDeduction+s.otherBackpay;
+ return{basePay:basePay,prof:prof,profGrade:profGrade,supv:supv,supGrade:supGrade,regBase:regBase,regRate:regRate,regUplift:regUplift,regTotal:regTotal,other:other,gross:gross,healthSalary:healthSalary,healthBracket:bracket[0],healthGov:bracket[1],healthSelfBase:healthSelfBase,depEach:depEach,healthSelf:healthSelf,govRate:rate,govTotal:govTotal,govSelf:govSelf,govGov:govGov,fundTotal:fundTotal,fundSelf:fundSelf,fundGov:fundGov,extra:extra,ded:ded,net:net,otHourly:otHourly,otMonthly:otMonthly,yearEnd:yearEnd,perf:perf,annualNet:annualNet,annualGross:annualGross,brokenRatio:ratio,brokenGross:bGross,brokenGovSelf:bGovSelf,brokenFundSelf:bFundSelf,brokenNet:bNet};
+}
+function salaryPath(s,retYear,avgYears){
+ var g=s.growthRatePct/100,yearsAhead=Math.max(0,retYear-BASE_YEAR),startOffset=-(avgYears-1),years=[];
+ function ladder(gr){return gradeInfo(gr).steps.map(function(st){return st.point;});}
+ var grade=s.grade,point=s.payPoint,cur=ladder(grade),idx=cur.indexOf(point);
+ if(idx===-1)idx=cur.length;
+ var startIdx=Math.max(0,idx-(s.pathAdvanceYearly?-startOffset:0));
+ var walkGrade=grade,walkIdx=startIdx,walkPoint=walkIdx<cur.length?cur[walkIdx]:point;
+ for(var offset=startOffset;offset<=yearsAhead;offset++){
+  if(offset===0){walkGrade=grade;walkPoint=point;walkIdx=idx;}
+  if(offset>0){
+   var p9=(s.pathTarget==="to9"||s.pathTarget==="to10")?Math.max(1,s.promote9AfterYears):Infinity;
+   var p10=s.pathTarget==="to10"?Math.max(1,s.promote10AfterYears,p9):Infinity;
+   if(offset===p9&&walkGrade<9){walkGrade=9;var l9=ladder(9);walkIdx=l9.findIndex(function(p){return p>=walkPoint;});if(walkIdx===-1)walkIdx=l9.length-1;walkPoint=l9[walkIdx];}
+   else if(offset===p10&&walkGrade<10){walkGrade=10;var l10=ladder(10);walkIdx=l10.findIndex(function(p){return p>=walkPoint;});if(walkIdx===-1)walkIdx=l10.length-1;walkPoint=l10[walkIdx];}
+   else if(s.pathAdvanceYearly){var ln=ladder(walkGrade);if(walkIdx<ln.length-1){walkIdx++;walkPoint=ln[walkIdx];}}
+  }
+  var amount=POINT_AMOUNTS[walkPoint]||s.currentSalary;
+  years.push({year:BASE_YEAR+offset,roc:BASE_YEAR+offset-1911,grade:walkGrade,point:walkPoint,salary:amount*Math.pow(1+g,offset)});
+  if(offset<0&&s.pathAdvanceYearly){var lp=ladder(walkGrade);if(walkIdx<lp.length-1){walkIdx++;walkPoint=lp[walkIdx];}else if(offset===-1)walkPoint=point;}
+ }
+ var win=years.slice(-avgYears),sum=0;win.forEach(function(y){sum+=y.salary;});
+ return{years:years,finalSalary:years[years.length-1].salary,avgSalary:sum/Math.max(win.length,1)};
+}
+function avgYearsFor(y){return y<=2026?12:Math.min(15,12+(y-2026));}
+function calculate(s){
+ var retYear=s.birthYear+s.retirementAge;
+ var service=Math.max(0,retYear-s.serviceStartYear+(s.retirementMonth-s.serviceStartMonth)/12);
+ var defAge=Math.max(FULL_AGE,s.retirementAge),defYear=s.birthYear+defAge;
+ var waiting=Math.max(0,FULL_AGE-s.retirementAge),avgY=avgYearsFor(retYear);
+ var avgSalary,finalSalary,pathYears=[];
+ if(s.salaryMode==="manual"){avgSalary=s.manualAvgSalary;finalSalary=s.manualFinalSalary;}
+ else if(s.salaryMode==="path"){var p=salaryPath(s,retYear,avgY);pathYears=p.years;avgSalary=p.avgSalary;finalSalary=p.finalSalary;}
+ else{var g=s.growthRatePct/100,ahead=Math.max(0,retYear-BASE_YEAR);finalSalary=s.currentSalary*Math.pow(1+g,ahead);var f=0;for(var k=0;k<avgY;k++)f+=Math.pow(1+g,-k);avgSalary=finalSalary*f/avgY;}
+ var base=avgSalary*2,y=service;
+ var monthlyRate=y<=35?0.02*y:Math.min(0.75,0.7+0.01*(y-35));
+ var lumpBases=y<35?1.5*y:Math.min(60,53+(y-35));
+ var capBase=y<=15?0.45:(y<=35?0.45+0.015*(y-15):Math.min(0.775,0.75+0.005*(y-35)));
+ var capRate=capBase-0.06,capAmount=capRate*finalSalary*2;
+ var annuity=s.publicInsuranceBenefitMode==="annuity"?s.publicInsuranceAnnuity:0;
+ var insLump=s.publicInsuranceBenefitMode==="lump"?s.publicInsuranceLump:0;
+ var formula=base*monthlyRate;
+ var payable=Math.max(0,Math.min(formula,capAmount-annuity));
+ var lump=base*lumpBases,half=lump/2;
+ var combFormula=formula/2,combPay=Math.max(0,Math.min(combFormula,capAmount/2-annuity/2));
+ var advance=Math.max(0,FULL_AGE-s.retirementAge),eligible=advance<=5;
+ var reduction=Math.min(0.2,advance*0.04);
+ var redFormula=formula*(1-reduction);
+ var redPay=eligible?Math.max(0,Math.min(redFormula,capAmount-annuity)):0;
+ var payroll=computePayroll(s);
+ var months=Math.max(0,retYear-BASE_YEAR)*12,mr=s.extraReturnRatePct/100/12;
+ var extraFV=(payroll.extra<=0||months===0)?0:(mr===0?payroll.extra*months:payroll.extra*((Math.pow(1+mr,months)-1)/mr));
+ var common=insLump+extraFV;
+ var receipt=Math.max(0,s.lifeExpectancy-defAge),redReceipt=Math.max(0,s.lifeExpectancy-s.retirementAge);
+ return{retYear:retYear,retRoc:retYear-1911,service:service,defAge:defAge,defYear:defYear,defRoc:defYear-1911,waiting:waiting,avgY:avgY,avgSalary:avgSalary,finalSalary:finalSalary,base:base,monthlyRate:monthlyRate,lumpBases:lumpBases,capRate:capRate,capAmount:capAmount,formula:formula,payable:payable,capped:payable<formula-0.5,lump:lump,half:half,combFormula:combFormula,combPay:combPay,combCapped:combPay<combFormula-0.5,advance:advance,eligible:eligible,reduction:reduction,redFormula:redFormula,redPay:redPay,redCapped:eligible&&redPay<redFormula-0.5,redShort:eligible?Math.max(0,payable-redPay):0,receipt:receipt,redReceipt:redReceipt,totalLump:lump+common,totalMonthly:payable*12*receipt+common,totalCombined:half+combPay*12*receipt+common,totalReduced:redPay*12*redReceipt+common,
+ beMonthly:payable>0?defAge+lump/(payable*12):null,beCombined:combPay>0?defAge+half/(combPay*12):null,beReduced:redPay>0?s.retirementAge+lump/(redPay*12):null,
+ defOverRed:(eligible&&advance>0&&payable>redPay)?(payable*defAge-redPay*s.retirementAge)/(payable-redPay):null,
+ payroll:payroll,pathYears:pathYears,annuity:annuity,insLump:insLump,extraFV:extraFV,common:common,
+ replNet:payroll.net>0?payable/payroll.net:null,replAnnual:payroll.annualNet>0?payable/(payroll.annualNet/12):null,redReplNet:(eligible&&payroll.net>0)?redPay/payroll.net:null,
+ waitHealth:REGION_PREMIUM*12*waiting*s.waitingHealthPersons,waitGap:(s.waitingLivingExpenseMonthly+REGION_PREMIUM*s.waitingHealthPersons)*12*waiting};
+}
+function series(s,r){var pts=[],end=Math.max(s.lifeExpectancy,r.defAge+1);
+ for(var age=s.retirementAge;age<=end;age++){var paid=Math.max(0,age-r.defAge);
+  pts.push({age:age,lump:r.lump+r.common,monthly:r.payable*12*paid+r.common,combined:r.half+r.combPay*12*paid+r.common,reduced:r.eligible?r.redPay*12*Math.max(0,age-s.retirementAge)+r.common:null});}
+ return pts;}
+</script>
+<script>
+"use strict";
+/* ===== 條件表單（分組摺疊） ===== */
+var TAG={doc:'<span class="tag doc">文件值</span>',law:'<span class="tag doc">法規</span>',assume:'<span class="tag assume">假設可調</span>',you:'<span class="tag">你的條件</span>'};
+function F(key,label,type,opts){return{key:key,label:label,type:type||"num",opts:opts||{}};}
+var GROUPS=[
+{id:"basic",title:"基本條件",open:true,fields:[
+ F("birthYear","出生年（西元）","num",{tag:"you",hint:"民國年 = 西元 − 1911"}),
+ F("serviceStartYear","初任公職年（西元）","num",{tag:"you"}),
+ F("serviceStartMonth","初任公職月","num",{min:1,max:12}),
+ F("retirementMonth","預計退休月","num",{min:1,max:12}),
+ F("lifeExpectancy","預期壽命（歲，累計比較用）","num",{tag:"assume",min:60,max:110}),
+ F("salaryMode","俸額推估方式","sel",{options:[["growth","目前俸額逐年調升"],["path","俸點晉級路徑逐年推算"],["manual","手動填平均／最後俸額"]],tag:"assume"}),
+ F("growthRatePct","每年俸額調整率 %","num",{step:0.1,tag:"assume"}),
+ F("manualAvgSalary","手動：最後平均俸額（元/月）","num",{tag:"you"}),
+ F("manualFinalSalary","手動：最後在職俸額（元/月）","num",{tag:"you"})
+]},
+{id:"salary",title:"薪資結構",open:true,fields:[
+ F("personnelCategory","人員類別（專業加給）","sel",{options:[["general","一般人員"],["audit","審計人員"],["legal","法制人員"]],tag:"doc"}),
+ F("grade","職等","sel",{options:[[8,"薦任8等"],[9,"薦任9等"],[10,"簡任10等"]],tag:"doc",num:true}),
+ F("payPoint","俸點","point",{tag:"doc"}),
+ F("currentSalary","目前本俸（元/月，可手改）","num",{tag:"you",hint:"選俸點會自動帶入；只有本俸計入退休基數"}),
+ F("supervisor","主管職務（領主管加給）","check",{tag:"doc"}),
+ F("actingStatus","兼任／權理／降調","sel",{options:[["none","無"],["concurrent","兼任"],["acting","權理"],["demoted","降調"]],tag:"doc",hint:"權理：專業加給依權理職務最低職等；兼任/權理/降調：主管加給依該職務職等"}),
+ F("actingGrade","兼任／權理／降調職等","sel",{options:[[5,"5等"],[6,"6等"],[7,"7等"],[8,"8等"],[9,"9等"],[10,"10等"],[11,"11等"],[12,"12等"],[13,"13等"],[14,"14等"]],num:true,tag:"doc"}),
+ F("regionalType","地域加給","sel",{options:[["none","無"],["east","東台加給 630"],["remote","偏遠地區"],["mountain","高山地區"],["island","離島地區"]],tag:"doc"}),
+ F("regionalLevel","地域加給級別","num",{min:1,max:4,tag:"doc",hint:"偏遠/離島1–3級、高山1–4級；東台固定"}),
+ F("regionalYears","山僻離島年資（年）","num",{tag:"you",hint:"年資加成 = min(年資×2%, 級別上限) × 本俸；東台無加成"}),
+ F("otherPayMonthly","其他定期給與（元/月）","num",{tag:"you"}),
+ F("otherPayInHealth","其他給與計入健保投保薪資","check",{}),
+ F("professionalAllowanceManual","專業加給手動覆寫（0=依表）","num",{tag:"assume"}),
+ F("supervisorAllowanceManual","主管加給手動覆寫（0=依表）","num",{tag:"assume"})
+]},
+{id:"deduct",title:"扣繳",open:false,fields:[
+ F("govInsuranceRateMode","公保費率","sel",{options:[["general","一般 7.22%"],["annuity","年金 8.89%"]],tag:"doc",hint:"自付35%、機關65%"}),
+ F("disabilityLevel","身心障礙減免（公保/健保自付）","sel",{options:[["none","無"],["light","輕度 減25%"],["moderate","中度 減50%"],["severe","重度 全免"]],tag:"doc"}),
+ F("healthRatio","健保投保薪資比率","num",{step:0.01,tag:"assume",hint:"1 = 依月支合計對照級距"}),
+ F("healthDependents","健保眷屬人數","num",{min:0,max:10,tag:"you"}),
+ F("healthDependentStatus","眷屬保費身分","sel",{options:[["normal","一般（全額）"],["light","輕度障礙 減25%"],["moderate","中度障礙 減50%"],["severe","重度障礙 全免"],["region","地區人口差額（減826元）"],["custom","自訂金額"]],tag:"doc",hint:"簡化：一體適用同一身分（文件可逐人設定）"}),
+ F("healthDependentCustom","眷屬自訂保費（元/人）","num",{}),
+ F("extraContributionRatePct","退撫增提儲金率 %（0–5.25）","num",{step:0.05,min:0,max:5.25,tag:"law",hint:"以俸額×2為基準，全額自付"}),
+ F("extraContributionFixed","增提固定金額（元/月）","num",{}),
+ F("otherDeduction","其他扣繳（元/月）","num",{}),
+ F("otherBackpay","其他補發（元/月）","num",{}),
+ F("brokenMonthWorkedDays","退休當月在職天數（破月）","num",{min:0,max:31,tag:"doc"}),
+ F("brokenMonthTotalDays","退休當月總天數","num",{min:28,max:31})
+]},
+{id:"annual",title:"年度給與",open:false,fields:[
+ F("yearEndMonthsWorked","年終獎金：在職月數","num",{min:0,max:12,tag:"doc"}),
+ F("yearEndBaseMonths","年終獎金基數（月）","num",{step:0.1,tag:"assume"}),
+ F("performanceGrade","考績等第","sel",{options:[["A","甲等"],["B","乙等"],["C","丙等以下"]],tag:"you"}),
+ F("performanceMonths","考績獎金（月數）","num",{step:0.1,tag:"assume",hint:"甲等約1個月、乙等約0.5個月，依當年規定"}),
+ F("overtimeHoursMonthly","每月加班時數","num",{tag:"you",hint:"加班費基準 = (本俸+專業+主管)/240 每小時"})
+]},
+{id:"path",title:"退休路徑",open:false,fields:[
+ F("pathTarget","升等路徑情境","sel",{options:[["stay","留任現職等"],["to9","升薦任9等"],["to10","升9等再升簡任10等"]],tag:"assume",hint:"搭配「俸點晉級路徑」推估方式；起敘為假設"}),
+ F("promote9AfterYears","幾年後升9等","num",{min:1,max:30}),
+ F("promote10AfterYears","幾年後升簡任10等","num",{min:1,max:30}),
+ F("pathAdvanceYearly","逐年晉一級（至該等最高級）","check",{tag:"assume"}),
+ F("publicInsuranceBenefitMode","公保給付方式","sel",{options:[["annuity","年金（計入替代率上限）"],["lump","一次給付"],["none","不計"]],tag:"law"}),
+ F("publicInsuranceAnnuity","公保年金估計（元/月）","num",{tag:"assume",hint:"實際核定以台銀公保部為準"}),
+ F("publicInsuranceLump","公保一次給付估計（元）","num",{tag:"assume"})
+]},
+{id:"assume",title:"假設與等待期",open:false,fields:[
+ F("extraReturnRatePct","增提儲金年報酬率 %","num",{step:0.1,tag:"assume"}),
+ F("waitingLivingExpenseMonthly","展期等待期每月生活費（元）","num",{tag:"assume",hint:"退休後至65歲起領前，每月需自備金額"}),
+ F("waitingHealthPersons","等待期健保人數（地區人口826元/人）","num",{min:0,max:10,tag:"doc"})
+]}];
+function fieldHtml(f){
+ var tag=f.opts.tag?TAG[f.opts.tag]:"",hint=f.opts.hint?'<div class="hint">'+esc(f.opts.hint)+"</div>":"";
+ if(f.type==="check")return '<div class="field"><label class="check"><input type="checkbox" data-k="'+f.key+'"'+(S[f.key]?" checked":"")+"> "+esc(f.label)+tag+"</label>"+hint+"</div>";
+ if(f.type==="sel"){var o=f.opts.options.map(function(op){return '<option value="'+op[0]+'"'+(String(S[f.key])===String(op[0])?" selected":"")+">"+esc(op[1])+"</option>";}).join("");
+  return '<div class="field"><label>'+esc(f.label)+tag+'</label><select data-k="'+f.key+'" data-num="'+(f.opts.num?1:0)+'">'+o+"</select>"+hint+"</div>";}
+ if(f.type==="point"){return '<div class="field"><label>'+esc(f.label)+tag+'</label><select id="pointSel"></select>'+hint+'<div class="hint" id="pointNote"></div></div>';}
+ return '<div class="field"><label>'+esc(f.label)+tag+'</label><input type="number" inputmode="decimal" data-k="'+f.key+'" value="'+S[f.key]+'" step="'+(f.opts.step||1)+'"'+(f.opts.min!==undefined?' min="'+f.opts.min+'"':"")+(f.opts.max!==undefined?' max="'+f.opts.max+'"':"")+">"+hint+"</div>";
+}
+function pointOptions(){
+ var g=gradeInfo(S.grade),nums=["一","二","三","四","五","六","七"];
+ var html=g.steps.map(function(st){return '<option value="'+st.point+'"'+(st.point===S.payPoint?" selected":"")+">"+st.point+" 點（"+st.kind+nums[st.level-1]+"級，本俸 "+fmt(POINT_AMOUNTS[st.point])+" 元）</option>";}).join("");
+ var inGrade=g.steps.some(function(st){return st.point===S.payPoint;});
+ if(!inGrade)html+='<option value="'+S.payPoint+'" selected>'+S.payPoint+" 點（不在"+g.label+"俸級範圍內，本俸 "+fmt(POINT_AMOUNTS[S.payPoint]||S.currentSalary)+" 元）</option>";
+ return{html:html,inGrade:inGrade};
+}
+function renderConditions(){
+ var html='<div class="panel"><h2>試算條件</h2><p class="muted">改任何欄位即時重算並自動存到本機瀏覽器。標籤：文件值＝salary115-1 非官方文件、法規＝退撫法口徑、假設可調＝請依自己情況改。</p>';
+ GROUPS.forEach(function(gr){
+  html+='<details class="group"'+(gr.open?" open":"")+'><summary>'+esc(gr.title)+'</summary><div class="gbody">'+gr.fields.map(fieldHtml).join("")+"</div></details>";
+ });
+ html+='<details class="group" open><summary>條件管理（存本機）</summary><div class="gbody" id="scenBox"></div></details>';
+ html+='<details class="group"><summary>薪俸表（文件值）</summary><div class="gbody" id="salaryTable"></div></details>';
+ html+="</div>";
+ document.getElementById("conditions").innerHTML=html;
+ var ps=document.getElementById("pointSel"),po=pointOptions();ps.innerHTML=po.html;
+ document.getElementById("pointNote").innerHTML=po.inGrade?"":"<span class='warn'>注意：目前俸點不在所選職等範圍內，請確認職等/俸點。</span>";
+ ps.addEventListener("change",function(){S.payPoint=Number(ps.value);if(POINT_AMOUNTS[S.payPoint])S.currentSalary=POINT_AMOUNTS[S.payPoint];save();renderConditions();renderResults();});
+ document.querySelectorAll("#conditions [data-k]").forEach(function(el){
+  el.addEventListener("input",function(){
+   var k=el.getAttribute("data-k");
+   if(el.type==="checkbox")S[k]=el.checked;
+   else if(el.tagName==="SELECT")S[k]=el.getAttribute("data-num")==="1"?Number(el.value):el.value;
+   else S[k]=el.value===""?0:Number(el.value);
+   if(k==="grade"){var g=gradeInfo(S.grade);if(!g.steps.some(function(st){return st.point===S.payPoint;})){S.payPoint=g.steps[0].point;S.currentSalary=POINT_AMOUNTS[S.payPoint];renderConditions();}}
+   if(k==="performanceGrade"){S.performanceMonths=S.performanceGrade==="A"?1:(S.performanceGrade==="B"?0.5:0);renderConditions();}
+   save();renderResults();
+  });
+ });
+ renderScenarios();renderSalaryTable();
+}
+function renderSalaryTable(){
+ var nums=["一","二","三","四","五","六","七"],html='<div class="scrollx"><table class="rows"><tr><th>職等</th><th>俸級</th><th>俸點</th><th>本俸</th><th>專業加給(一般)</th><th>主管加給</th></tr>';
+ GRADES.forEach(function(g){g.steps.forEach(function(st,i){
+  html+="<tr><td>"+(i===0?g.label:"")+"</td><td>"+st.kind+nums[st.level-1]+"級</td><td>"+st.point+"</td><td>"+fmt(POINT_AMOUNTS[st.point])+"</td><td>"+(i===0?fmt(PROF.general[g.grade]):"")+"</td><td>"+(i===0?fmt(SUPV[g.grade]):"")+"</td></tr>";});});
+ html+="</table></div><p class='muted'>專業加給為文件值（含「115調專加」2,000元，非官方表）；審計/法制加給依文件表。俸額對照民國114年俸額表。</p>";
+ document.getElementById("salaryTable").innerHTML=html;
+}
+</script>
+<script>
+"use strict";
+/* ===== 情境管理 / 匯出匯入 / PWA ===== */
+function download(name,content,type){
+ var blob=new Blob([content],{type:type||"application/octet-stream"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function renderScenarios(){
+ var box=document.getElementById("scenBox");if(!box)return;
+ var html='<div class="field"><label>情境名稱</label><input type="text" id="scenName" placeholder="例如：60歲退休、升9等路徑"></div>'
+ +'<div class="btnrow"><button class="btn" id="scenSave" type="button">存為情境</button>'
+ +'<button class="btn2" id="expJson" type="button">匯出 JSON 備份</button>'
+ +'<button class="btn2" id="impJsonBtn" type="button">匯入 JSON</button>'
+ +'<input type="file" id="impJson" accept=".json,application/json" style="display:none">'
+ +'<button class="btn2" id="expHtml" type="button">匯出單一 HTML</button>'
+ +'<button class="btn2" id="resetBtn" type="button">回到範例預設</button></div>'
+ +'<p class="muted">匯出不含 API Key。JSON 可換裝置匯入；單一 HTML 內含目前條件，離線打開也能算。</p>';
+ if(!scenarios.length)html+='<p class="muted">尚無已存情境。</p>';
+ scenarios.forEach(function(sc,i){
+  html+='<div class="scen"><span><strong>'+esc(sc.name)+'</strong><br><span class="muted">'+esc(sc.savedAt||"")+"・"+sc.settings.retirementAge+"歲退休</span></span>"
+  +'<span class="ops"><button data-act="load" data-i="'+i+'" type="button">載入</button><button data-act="copy" data-i="'+i+'" type="button">複製</button><button data-act="del" data-i="'+i+'" type="button">刪除</button></span></div>';
+ });
+ html+='<h3>PWA 部署（GitHub Pages）</h3><p class="muted">把匯出的單一 HTML 改名 index.html 放進 repo，另下載 manifest.json 與 sw.js 放同層，Pages 開啟後即可「加到主畫面」。安卓浮動視窗/通知原生功能未實作，需另打包 APK（Capacitor）。</p>'
+ +'<div class="btnrow"><button class="btn2" id="dlManifest" type="button">下載 manifest.json</button><button class="btn2" id="dlSw" type="button">下載 sw.js</button></div>';
+ box.innerHTML=html;
+ document.getElementById("scenSave").onclick=function(){
+  var name=document.getElementById("scenName").value.trim()||("情境 "+(scenarios.length+1));
+  scenarios.push({name:name,savedAt:new Date().toLocaleString("zh-TW"),settings:Object.assign({},S)});
+  saveScen();renderScenarios();
+ };
+ box.querySelectorAll("[data-act]").forEach(function(b){b.onclick=function(){
+  var i=Number(b.getAttribute("data-i")),act=b.getAttribute("data-act");
+  if(act==="load"){S=Object.assign({},DEFAULTS,scenarios[i].settings);save();renderConditions();renderResults();}
+  if(act==="copy"){scenarios.push({name:scenarios[i].name+"（複本）",savedAt:new Date().toLocaleString("zh-TW"),settings:Object.assign({},scenarios[i].settings)});saveScen();renderScenarios();}
+  if(act==="del"){scenarios.splice(i,1);saveScen();renderScenarios();}
+ };});
+ document.getElementById("expJson").onclick=function(){
+  download("退休月退試算備份.json",JSON.stringify({app:"tui-xiu-yue-tui-shi-suan-gong-ban",version:1,exportedAt:new Date().toISOString(),settings:S,scenarios:scenarios},null,2),"application/json");
+ };
+ var imp=document.getElementById("impJson");
+ document.getElementById("impJsonBtn").onclick=function(){imp.click();};
+ imp.onchange=function(){var f=imp.files[0];if(!f)return;f.text().then(function(t){
+  try{var d=JSON.parse(t);if(d.settings)S=Object.assign({},DEFAULTS,d.settings);
+   if(Array.isArray(d.scenarios))scenarios=d.scenarios;
+   save();saveScen();renderConditions();renderResults();alert2("匯入完成。");
+  }catch(e){alert2("匯入失敗：檔案不是有效的備份 JSON。");}
+ });};
+ document.getElementById("expHtml").onclick=exportHtml;
+ document.getElementById("resetBtn").onclick=function(){S=Object.assign({},DEFAULTS);save();renderConditions();renderResults();};
+ document.getElementById("dlManifest").onclick=function(){
+  download("manifest.json",JSON.stringify({name:"退休月退試算",short_name:"月退試算",start_url:".",display:"standalone",background_color:"#0f3b57",theme_color:"#0f3b57",icons:[]},null,2),"application/json");};
+ document.getElementById("dlSw").onclick=function(){
+  download("sw.js","var C='retire-v1';self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html']);}));self.skipWaiting();});self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});self.addEventListener('fetch',function(e){e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request);}));});\n","text/javascript");};
+}
+function alert2(msg){var d=document.createElement("div");d.className="notice";d.textContent=msg;d.style.position="fixed";d.style.left="16px";d.style.right="16px";d.style.bottom="16px";d.style.zIndex="50";document.body.appendChild(d);setTimeout(function(){d.remove();},3200);}
+function exportHtml(){
+ var seed=JSON.stringify({settings:S,scenarios:scenarios}).replace(/</g,"\\u003c");
+ var closeTag="<"+"/script>";
+ var seedScript="<script>try{var d="+seed+";localStorage.setItem('"+LS_SET+"',JSON.stringify(d.settings));localStorage.setItem('"+LS_SCEN+"',JSON.stringify(d.scenarios));}catch(e){}"+closeTag;
+ var html="<!doctype html>\n"+document.documentElement.outerHTML;
+ html=html.replace(/<script>try\{var d=.*?<\/script>/,"");
+ html=html.replace("</body>",seedScript+"</body>");
+ download("退休月退試算.html",html,"text/html");
+ alert2("已匯出單一 HTML（含目前條件，不含 API Key）。");
+}
+</script>
+<script>
+"use strict";
+/* ===== 結果區 ===== */
+function row(l,v,cls){return '<tr class="'+(cls||"")+'"><td>'+l+"</td><td>"+v+"</td></tr>";}
+function chartSvg(s,r){
+ var pts=series(s,r),W=760,H=300,padL=70,padR=16,padT=16,padB=36;
+ var maxV=0;pts.forEach(function(p){maxV=Math.max(maxV,p.lump,p.monthly,p.combined,p.reduced||0);});
+ maxV=maxV*1.05||1;
+ var minAge=pts[0].age,maxAge=pts[pts.length-1].age;
+ function X(age){return padL+(age-minAge)/Math.max(1,maxAge-minAge)*(W-padL-padR);}
+ function Y(v){return H-padB-(v/maxV)*(H-padT-padB);}
+ function line(key,color){var d=pts.filter(function(p){return p[key]!==null;}).map(function(p,i){return (i===0?"M":"L")+X(p.age).toFixed(1)+","+Y(p[key]).toFixed(1);}).join(" ");
+  return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.5"/>';}
+ var grid="",i;
+ for(i=0;i<=4;i++){var v=maxV*i/4,y=Y(v);grid+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="var(--border)"/><text x="'+(padL-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+Math.round(v/10000)+"萬</text>";}
+ for(var age=minAge;age<=maxAge;age+=5){grid+='<text x="'+X(age)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+age+"歲</text>";}
+ return '<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;height:auto" role="img" aria-label="累計領取金額曲線">'+grid
+ +line("lump","#c98a1b")+line("monthly","#0e7c86")+line("combined","#0f3b57")+(r.eligible?line("reduced","#b42318"):"")+"</svg>"
+ +'<div class="legend"><span><i style="background:#c98a1b"></i>一次退休金</span><span><i style="background:#0e7c86"></i>展期月退</span><span><i style="background:#0f3b57"></i>兼領半半</span>'+(r.eligible?'<span><i style="background:#b42318"></i>減額月退</span>':"")+"</div>";
+}
+function renderResults(){
+ var r=calculate(S),p=r.payroll;
+ var totals=[r.totalLump,r.totalMonthly,r.totalCombined,r.eligible?r.totalReduced:-1];
+ var best=totals.indexOf(Math.max.apply(null,totals));
+ var html="";
+ /* 退休年齡 */
+ html+='<section class="panel"><h2>退休年齡</h2><div class="agebar"><div class="age">'+S.retirementAge+' 歲</div>'
+ +'<input type="range" id="ageRange" min="50" max="70" step="1" value="'+S.retirementAge+'" style="flex:1 1 140px;min-width:0;width:auto" aria-label="退休年齡">'
+ +'<div><strong>民國'+r.retRoc+"年（"+r.retYear+"）退休</strong><br><span class='muted'>年資 "+yrs(r.service)+"・展期起領 "+r.defAge+" 歲（民國"+r.defRoc+"年/"+r.defYear+"）・等待 "+r.waiting+" 年</span></div></div>"
+ +(r.eligible?"":'<p class="warn">未滿60歲退休：提前超過5年，依法不能選減額月退（施行細則第31條），只能一次領、展期或兼領。</p>')
+ +(S.retirementAge>=65?'<p class="muted">65歲（含）以後退休：月退可立即全額起領，展期與減額無差別。</p>':"")
+ +"</section>";
+ /* KPI */
+ html+='<div class="kpis">'
+ +'<div class="kpi"><div class="l">目前實發月薪</div><div class="v">'+fmt(p.net)+' 元</div><div class="l">月支合計 '+fmt(p.gross)+"</div></div>"
+ +'<div class="kpi"><div class="l">基數內涵（最後'+r.avgY+'年平均俸額×2）</div><div class="v">'+fmt(r.base)+' 元</div><div class="l">平均俸額 '+fmt(r.avgSalary)+"・最後俸額 "+fmt(r.finalSalary)+"</div></div>"
+ +'<div class="kpi"><div class="l">月退給付率 / 一次基數</div><div class="v">'+pct(r.monthlyRate)+" / "+r.lumpBases.toFixed(1)+' 基數</div><div class="l">替代率上限 '+pct(r.capRate)+"（上限金額 "+fmt(r.capAmount)+" 元）</div></div>"
+ +'<div class="kpi"><div class="l">所得替代率（對實發）</div><div class="v">'+pct(r.replNet)+'</div><div class="l">對年均收入 '+pct(r.replAnnual)+"</div></div>"
+ +"</div>";
+ /* 四方案 */
+ html+='<section class="panel"><h2>四種請領方式並排</h2><div class="cards">';
+ html+='<div class="card'+(best===0?" best":"")+'"><h3>一次退休金</h3><div class="sub">退休時一次領</div><div class="big">'+fmt(r.lump)+' 元</div><div class="sub">'+wan(r.lump)+"・"+r.lumpBases.toFixed(1)+" 基數 × 基數內涵 "+fmt(r.base)+"<br>含公保一次/增提共 "+fmt(r.totalLump)+" 元</div></div>";
+ html+='<div class="card'+(best===1?" best":"")+'"><h3>展期月退休金</h3><div class="sub">'+r.defAge+"歲起領（民國"+r.defRoc+"年）</div><div class=\"big\">"+fmt(r.payable)+' 元/月</div><div class="sub">公式 '+fmt(r.formula)+(r.capped?'，<span class="warn">受替代率上限壓到 '+fmt(r.payable)+"</span>":"")+"<br>領到"+S.lifeExpectancy+"歲累計 "+fmt(r.totalMonthly)+" 元（"+wan(r.totalMonthly)+"）<br>追平一次領："+(r.beMonthly?r.beMonthly.toFixed(1)+" 歲":"—")+"</div></div>";
+ html+='<div class="card'+(best===2?" best":"")+'"><h3>兼領半一次半展期</h3><div class="sub">先領一半，'+r.defAge+"歲起領半月退</div><div class=\"big\">"+fmt(r.half)+' 元</div><div class="sub">＋ '+fmt(r.combPay)+" 元/月（公式 "+fmt(r.combFormula)+(r.combCapped?'，<span class="warn">受上限</span>':"")+"）<br>領到"+S.lifeExpectancy+"歲累計 "+fmt(r.totalCombined)+" 元（"+wan(r.totalCombined)+"）<br>月退部分追平半一次："+(r.beCombined?r.beCombined.toFixed(1)+" 歲":"—")+"</div></div>";
+ if(r.eligible){
+  html+='<div class="card'+(best===3?" best":"")+'"><h3>減額月退休金</h3><div class="sub">退休立即起領，終身減 '+pct(r.reduction,0)+"（提前 "+r.advance+" 年×4%）</div><div class=\"big\">"+fmt(r.redPay)+' 元/月</div><div class="sub">公式 '+fmt(r.redFormula)+(r.redCapped?'，<span class="warn">受上限</span>':"")+"，比展期每月少 "+fmt(r.redShort)+" 元<br>領到"+S.lifeExpectancy+"歲累計 "+fmt(r.totalReduced)+" 元（"+wan(r.totalReduced)+"）<br>追平一次領："+(r.beReduced?r.beReduced.toFixed(1)+" 歲":"—")+(r.defOverRed?"<br>展期累計反超減額："+r.defOverRed.toFixed(1)+" 歲":"")+"</div></div>";
+ }else{
+  html+='<div class="card"><h3>減額月退休金</h3><div class="sub">未滿60歲不可擇領</div><div class="big">—</div><div class="sub">提前超過5年（65−'+S.retirementAge+"="+r.advance+"年），依法不能選減額；60歲（含）以後退休才可，每提前1年減4%、最多減20%。</div></div>";
+ }
+ html+="</div><p class='muted'>累計為未折現名目金額，不含通膨與投資報酬；公保年金不計入累計（各方案共通），公保一次給付與增提儲金（共 "+fmt(r.common)+" 元）計入各方案。綠框＝領到預期壽命累計最高，僅供比較，不是建議。</p></section>";
+ /* 薪資明細 */
+ html+='<section class="panel"><h2>目前月薪明細 <span class="tag doc">文件公式</span></h2><div class="scrollx"><table class="rows">'
+ +row("本俸（"+gradeInfo(S.grade).label+" "+S.payPoint+" 點）",fmt(p.basePay))
+ +row("專業加給（"+({general:"一般",audit:"審計",legal:"法制"})[S.personnelCategory]+" "+p.profGrade+" 等）",fmt(p.prof))
+ +row("主管加給"+(S.supervisor?"（"+p.supGrade+" 等）":"（非主管）"),fmt(p.supv))
+ +row("地域加給"+(p.regTotal?"（基本 "+fmt(p.regBase)+"＋年資加成 "+pct(p.regRate,0)+" "+fmt(p.regUplift)+"）":""),fmt(p.regTotal))
+ +row("其他定期給與",fmt(p.other))
+ +row("<strong>月支合計</strong>","<strong>"+fmt(p.gross)+"</strong>","total")
+ +row("公保自付（費率 "+pct(p.govRate,2)+"，總保費 "+fmt(p.govTotal)+"，機關 "+fmt(p.govGov)+"）","−"+fmt(p.govSelf))
+ +row("健保自付（投保級距 "+fmt(p.healthBracket)+"，本人 "+fmt(p.healthSelfBase)+(S.healthDependents?"＋眷屬 "+S.healthDependents+" 人×"+fmt(p.depEach):"")+"）","−"+fmt(p.healthSelf))
+ +row("退撫自提（俸額×2×15%，總額 "+fmt(p.fundTotal)+"，機關 "+fmt(p.fundGov)+"）","−"+fmt(p.fundSelf))
+ +row("增提儲金自付","−"+fmt(p.extra))
+ +(S.otherDeduction?row("其他扣繳","−"+fmt(S.otherDeduction)):"")
+ +(S.otherBackpay?row("其他補發","＋"+fmt(S.otherBackpay)):"")
+ +row("<strong>實發月薪</strong>","<strong>"+fmt(p.net)+"</strong>","total")
+ +"</table></div>"
+ +"<h3>年度給與</h3><table class='rows'>"
+ +row("年終獎金（"+S.yearEndMonthsWorked+"個月在職×基數"+S.yearEndBaseMonths+"）",fmt(p.yearEnd))
+ +row("考績獎金（"+S.performanceMonths+" 個月）",fmt(p.perf))
+ +row("加班費基準（每小時）／每月加班費",fmt(p.otHourly)+"／"+fmt(p.otMonthly))
+ +row("<strong>年實領收入（實發×12＋獎金＋加班）</strong>","<strong>"+fmt(p.annualNet)+"</strong>","total")
+ +row("年總收入（月支合計×12＋獎金＋加班）",fmt(p.annualGross))
+ +"</table>"
+ +"<h3>退休當月破月估算</h3><table class='rows'>"
+ +row("在職 "+S.brokenMonthWorkedDays+"/"+S.brokenMonthTotalDays+" 天，月支合計按比例",fmt(p.brokenGross))
+ +row("公保自付（按天數比例）","−"+fmt(p.brokenGovSelf))
+ +row("退撫自提（按天數比例）","−"+fmt(p.brokenFundSelf))
+ +row("健保自付（全月，簡化）","−"+fmt(p.healthSelf))
+ +row("<strong>破月實發估計</strong>","<strong>"+fmt(p.brokenNet)+"</strong>","total")
+ +"</table><p class='muted'>核對：範例預設（9等590點、非主管）應為本俸44,970＋專業32,930＝77,900，公保1,136、健保1,244（級距80,200）、退撫4,722、實發70,798。</p></section>";
+ /* 替代率與缺口 */
+ html+='<section class="panel"><h2>所得替代率與等待期缺口</h2><table class="rows">'
+ +row("展期月退對實發月薪",pct(r.replNet))
+ +row("展期月退對年均實領收入",pct(r.replAnnual))
+ +(r.eligible?row("減額月退對實發月薪",pct(r.redReplNet)):"")
+ +row("替代率上限（凍結112年水準）",pct(r.capRate)+"，上限金額 "+fmt(r.capAmount)+" 元/月")
+ +row("公保年金（計入上限）",fmt(r.annuity)+" 元/月")
+ +row("展期等待期",r.waiting+" 年（"+S.retirementAge+"→"+r.defAge+"歲）")
+ +row("等待期健保（地區人口 "+REGION_PREMIUM+" 元×"+S.waitingHealthPersons+" 人）",fmt(r.waitHealth)+" 元")
+ +row("等待期生活費＋健保總缺口","<strong>"+fmt(r.waitGap)+"</strong> 元（每月 "+fmt(S.waitingLivingExpenseMonthly+REGION_PREMIUM*S.waitingHealthPersons)+"）")
+ +row("增提儲金累積至退休（報酬率 "+S.extraReturnRatePct+"% 假設）",fmt(r.extraFV)+" 元")
+ +"</table></section>";
+ /* 累計曲線 */
+ html+='<section class="panel"><h2>累計領取金額（依年齡）</h2>'+chartSvg(S,r);
+ var pts=series(S,r);
+ html+='<div class="scrollx"><table class="rows"><tr><th>年齡</th><th>一次</th><th>展期月退</th><th>兼領半半</th><th>減額月退</th></tr>';
+ pts.forEach(function(pt){if(pt.age%5===0||pt.age===S.lifeExpectancy){
+  html+="<tr><td>"+pt.age+" 歲</td><td>"+fmt(pt.lump)+"</td><td>"+fmt(pt.monthly)+"</td><td>"+fmt(pt.combined)+"</td><td>"+(pt.reduced===null?"—":fmt(pt.reduced))+"</td></tr>";}});
+ html+="</table></div></section>";
+ /* 55/60/65 */
+ html+='<section class="panel"><h2>退休年齡對照（其餘條件相同）</h2><div class="scrollx"><table class="rows"><tr><th>退休年齡</th><th>退休年</th><th>年資</th><th>一次領</th><th>展期月退</th><th>減額月退</th><th>等待年數</th></tr>';
+ [55,60,65].forEach(function(age){var s2=Object.assign({},S,{retirementAge:age}),r2=calculate(s2);
+  html+="<tr"+(age===S.retirementAge?' class="total"':"")+"><td>"+age+" 歲</td><td>民國"+r2.retRoc+"（"+r2.retYear+"）</td><td>"+yrs(r2.service)+"</td><td>"+fmt(r2.lump)+"</td><td>"+fmt(r2.payable)+"/月</td><td>"+(r2.eligible?fmt(r2.redPay)+"/月":"不可選")+"</td><td>"+r2.waiting+" 年</td></tr>";});
+ html+="</table></div></section>";
+ /* 升等路徑對照 */
+ html+='<section class="panel"><h2>升等路徑情境對照（俸點路徑推估）</h2><div class="scrollx"><table class="rows"><tr><th>路徑</th><th>最後俸額</th><th>最後'+r.avgY+'年平均</th><th>展期月退</th><th>一次領</th></tr>';
+ [["stay","留任現職等"],["to9","升薦任9等（"+S.promote9AfterYears+"年後）"],["to10","升9等→簡任10等（"+S.promote10AfterYears+"年後）"]].forEach(function(pair){
+  var s2=Object.assign({},S,{salaryMode:"path",pathTarget:pair[0]}),r2=calculate(s2);
+  html+="<tr><td>"+pair[1]+"</td><td>"+fmt(r2.finalSalary)+"</td><td>"+fmt(r2.avgSalary)+"</td><td>"+fmt(r2.payable)+"/月</td><td>"+fmt(r2.lump)+"</td></tr>";});
+ html+="</table></div><p class='muted'>路徑假設：逐年晉一級至該等最高級，升等起敘為不低於原俸點之級，過去俸級逐年回推一級，俸額依調整率 "+S.growthRatePct+"%/年。皆為假設，非人事核定。已是9等者「升9等」與留任相同；升等起敘俸點不變，短期差異小、主要差在俸級上限（專業/主管加給不計入退休基數）；升等年晚於退休年則該路徑與留任相同。</p>";
+ if(r.pathYears.length){
+  html+='<details class="group"><summary>逐年俸點路徑（目前設定）</summary><div class="gbody"><div class="scrollx"><table class="rows"><tr><th>年度</th><th>職等</th><th>俸點</th><th>俸額</th></tr>';
+  r.pathYears.forEach(function(y){html+="<tr><td>民國"+y.roc+"（"+y.year+"）</td><td>"+gradeInfo(y.grade).label+"</td><td>"+y.point+"</td><td>"+fmt(y.salary)+"</td></tr>";});
+  html+="</table></div></div></details>";
+ }
+ html+="</section>";
+ /* 法規說明 */
+ html+='<section class="panel"><h2>法規口徑說明</h2><ul>'
+ +"<li>請領種類（退撫法第26條）：一次退休金、月退休金、兼領半一次半月退；未達全額起支年齡者另有展期與減額（第31條）。</li>"
+ +"<li>基數內涵（第27條/附表一）：最後在職往前平均俸額×2，平均年數民國115年12年、逐年加1，118年（2029）起15年。本試算退休年平均 "+r.avgY+" 年。</li>"
+ +"<li>給付率（第29條）：月退每年2%、35年70%、其後每年加1%至75%；一次領每年1.5基數、35年53基數、其後每年加1至60基數。</li>"
+ +"<li>全額起支65歲（第31條）：民國115年起退休者65歲全額起領；指標數例外至民國119年（2030）止，60歲全額起領不假設。</li>"
+ +"<li>減額（第31條第4項第3款、施行細則第31條）：退休立即起領，每提前1年減4%、最多5年20%，終身減額；提前超過5年（未滿60歲）不可選。本試算以整歲計提前年數（未計生日月份，簡化）。</li>"
+ +"<li>替代率上限（第37/38條，民國114年12月26日修正）：凍結於附表三民國112年水準（15年45%、每年加1.5個百分點至35年75%、其後每年加0.5至40年，再減6個百分點）；分母為最後在職俸額×2，月退＋公保年金不得超過上限。</li>"
+ +"<li>簡化明示：健保眷屬減免一體適用、破月健保全月、升等起敘與過去俸級回推為假設、增提報酬率為假設、兼領時公保年金對半計入上限。文件為非官方試算表，正式金額以人事總處/健保署表與銓敘審定為準。</li>"
+ +"</ul></section>";
+ /* AI */
+ html+='<section class="panel noprint"><h2>AI 解讀</h2><div id="aiBox"></div></section>';
+ /* 列印摘要 */
+ html+='<section class="panel"><h2>列印摘要</h2><p class="muted noprint">用瀏覽器列印（Ctrl/Cmd+P）即可存 PDF；列印時自動隱藏條件欄。</p><table class="rows">'
+ +row("條件","出生 "+S.birthYear+"（民國"+(S.birthYear-1911)+"）・"+S.serviceStartYear+"/"+S.serviceStartMonth+" 初任・"+gradeInfo(S.grade).label+" "+S.payPoint+" 點")
+ +row("退休","民國"+r.retRoc+"年（"+r.retYear+"）"+S.retirementAge+" 歲，年資 "+yrs(r.service))
+ +row("一次退休金",fmt(r.lump)+" 元")
+ +row("展期月退（"+r.defAge+"歲起）",fmt(r.payable)+" 元/月")
+ +row("兼領半半",fmt(r.half)+" 元＋"+fmt(r.combPay)+" 元/月")
+ +row("減額月退",r.eligible?fmt(r.redPay)+" 元/月（減 "+pct(r.reduction,0)+"）":"未滿60歲不可選")
+ +row("實發月薪／替代率",fmt(p.net)+" 元／"+pct(r.replNet))
+ +row("等待期缺口",fmt(r.waitGap)+" 元")
+ +"</table><p class='muted'>非官方試算，正式金額以人事總處/健保署表與銓敘審定為準。</p></section>";
+ document.getElementById("results").innerHTML=html;
+ var range=document.getElementById("ageRange");
+ range.addEventListener("input",function(){S.retirementAge=Number(range.value);save();renderResults();});
+ renderAi(r);
+}
+</script>
+<script>
+"use strict";
+/* ===== AI 解讀：範本免 Key；進階用使用者自己的 Key ===== */
+var aiHistory=[];
+function templateSummary(r){
+ var p=r.payroll,lines=[];
+ lines.push("【範本解讀・本機產生，免 Key】");
+ lines.push("你預計民國"+r.retRoc+"年（"+r.retYear+"）"+S.retirementAge+"歲退休，年資"+yrs(r.service)+"。目前實發月薪"+fmt(p.net)+"元，基數內涵"+fmt(r.base)+"元（最後"+r.avgY+"年平均俸額×2）。");
+ lines.push("四方案：一次領"+fmt(r.lump)+"元；展期"+r.defAge+"歲起每月"+fmt(r.payable)+"元（替代率"+pct(r.replNet)+"）；兼領先拿"+fmt(r.half)+"元再每月"+fmt(r.combPay)+"元；"+(r.eligible?"減額立即每月"+fmt(r.redPay)+"元（終身減"+pct(r.reduction,0)+"，比展期每月少"+fmt(r.redShort)+"元）。":"未滿60歲不能選減額。"));
+ if(r.capped)lines.push("注意：月退公式金額"+fmt(r.formula)+"元被替代率上限（"+pct(r.capRate)+"）壓到"+fmt(r.payable)+"元，再延後退休或升等對月退的邊際效果有限，要一起看一次領與年資。");
+ if(r.waiting>0)lines.push("展期要等"+r.waiting+"年才起領，等待期生活費＋健保缺口約"+fmt(r.waitGap)+"元，先確認這段期間的現金流（存款、兼職、配偶收入）撐得住。");
+ if(r.eligible&&r.defOverRed)lines.push("減額先領、展期後追：展期累計約在"+r.defOverRed.toFixed(1)+"歲反超減額；預期壽命越長、越不缺退休初期現金，展期通常越划算；需要立即現金流或健康因素，則減額/兼領有其價值。");
+ lines.push("領到"+S.lifeExpectancy+"歲的累計（未折現）：一次"+wan(r.totalLump)+"、展期"+wan(r.totalMonthly)+"、兼領"+wan(r.totalCombined)+(r.eligible?"、減額"+wan(r.totalReduced):"")+"。這不含投資報酬與通膨，一次領若能穩健投資，比較結果會不同。");
+ lines.push("提醒：非官方試算，正式金額以人事總處/健保署表與銓敘審定為準；重大決定前建議向人事單位申請試算核對。");
+ return lines.join("\n\n");
+}
+function aiPrompt(r){
+ return "你是台灣公務人員退休規劃顧問。以下是我用試算工具算出的條件與結果，請用繁體中文白話分析四種請領方式（一次/展期/兼領/減額）的取捨、替代率是否足夠、等待期現金流缺口、長壽與通膨風險，並列出我應該向人事單位確認的事項。不要假裝這是官方核定金額。\n\n"+templateSummary(r);
+}
+function renderAi(r){
+ var box=document.getElementById("aiBox");if(!box)return;
+ var savedKey="";try{savedKey=localStorage.getItem(LS_KEY)||"";}catch(e){}
+ box.innerHTML='<p class="muted">範本解讀在本機產生、免 Key。進階 AI 需填你自己的免費 Key（OpenAI 相容 API），只存這台裝置瀏覽器、匯出不含、費用由你自己的帳號負擔；未填 Key 不會假裝有 AI。</p>'
+ +'<div class="btnrow"><button class="btn" id="aiTemplate" type="button">產生範本解讀（免 Key）</button>'
+ +'<button class="btn2" id="aiCopy" type="button">複製提示詞</button></div>'
+ +'<div class="aiout" id="aiOut">按「產生範本解讀」看白話摘要。</div>'
+ +'<h3>進階 AI（自備 Key）</h3>'
+ +'<div class="field"><label>API Key（存本機）</label><input type="password" id="aiKey" value="'+esc(savedKey)+'" placeholder="sk-..." autocomplete="off"></div>'
+ +'<div class="field"><label>API 端點（OpenAI 相容）</label><input type="text" id="aiUrl" value="https://api.openai.com/v1/chat/completions"></div>'
+ +'<div class="field"><label>模型</label><input type="text" id="aiModel" value="gpt-4o-mini"></div>'
+ +'<div class="btnrow"><button class="btn" id="aiAsk" type="button">請 AI 解讀</button></div>'
+ +'<div class="field"><label>追問</label><textarea id="aiFollow" rows="2" placeholder="例如：如果我延到62歲退休呢？"></textarea></div>'
+ +'<div class="btnrow"><button class="btn2" id="aiFollowBtn" type="button">送出追問</button></div>';
+ document.getElementById("aiTemplate").onclick=function(){document.getElementById("aiOut").textContent=templateSummary(calculate(S));};
+ document.getElementById("aiCopy").onclick=function(){
+  var t=aiPrompt(calculate(S));
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){alert2("提示詞已複製，可貼到任何 AI 對話。");});
+  else{document.getElementById("aiOut").textContent=t;}
+ };
+ function callAi(messages){
+  var key=document.getElementById("aiKey").value.trim();
+  var out=document.getElementById("aiOut");
+  if(!key){out.textContent="尚未填 API Key。請填你自己的免費 Key，或先用範本解讀／複製提示詞到其他 AI。";return;}
+  try{localStorage.setItem(LS_KEY,key);}catch(e){}
+  out.textContent="AI 解讀中…";
+  fetch(document.getElementById("aiUrl").value.trim(),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+   body:JSON.stringify({model:document.getElementById("aiModel").value.trim(),messages:messages})})
+  .then(function(res){return res.json().then(function(d){return{ok:res.ok,d:d};});})
+  .then(function(x){
+   if(!x.ok||!x.d.choices){out.textContent="AI 呼叫失敗："+JSON.stringify(x.d).slice(0,400);return;}
+   var text=x.d.choices[0].message.content;
+   aiHistory=messages.concat([{role:"assistant",content:text}]);
+   out.textContent=text;
+  }).catch(function(e){out.textContent="AI 呼叫失敗（網路或 CORS）："+e.message+"。可改用複製提示詞。";});
+ }
+ document.getElementById("aiAsk").onclick=function(){
+  callAi([{role:"system",content:"你是台灣公務人員退休規劃顧問，用繁體中文白話回答。"},{role:"user",content:aiPrompt(calculate(S))}]);
+ };
+ document.getElementById("aiFollowBtn").onclick=function(){
+  var q=document.getElementById("aiFollow").value.trim();if(!q)return;
+  var base=aiHistory.length?aiHistory:[{role:"system",content:"你是台灣公務人員退休規劃顧問，用繁體中文白話回答。"},{role:"user",content:aiPrompt(calculate(S))}];
+  callAi(base.concat([{role:"user",content:q}]));
+ };
+}
+/* ===== 初始化 ===== */
+document.getElementById("segRes").onclick=function(){document.body.classList.remove("show-cond");this.classList.add("on");document.getElementById("segCond").classList.remove("on");};
+document.getElementById("segCond").onclick=function(){document.body.classList.add("show-cond");this.classList.add("on");document.getElementById("segRes").classList.remove("on");};
+renderConditions();
+renderResults();
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
+ navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+</script>
+</body>
+</html>

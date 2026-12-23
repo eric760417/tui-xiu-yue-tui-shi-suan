@@ -1,0 +1,1 @@
+{"dependencies": {"@capacitor/android": "^6.2.0", "@capacitor/core": "^6.2.0"}, "description": "退休月退試算（公版）PWA 與 Android 打包", "devDependencies": {"@capacitor/cli": "^6.2.0"}, "name": "tui-xiu-yue-tui-shi-suan", "private": true, "scripts": {"cap:sync": "cap sync android"}, "version": "1.0.0"}
